@@ -4,10 +4,9 @@ export interface NavItem {
 }
 
 export const navItems: NavItem[] = [
-  { to: '/', label: 'Home' },
+  { to: '/services', label: 'Services' },
+  { to: '/projects', label: 'Selected work' },
+  { to: '/experience', label: 'How I work' },
   { to: '/about', label: 'About' },
-  { to: '/experience', label: 'Experience' },
-  { to: '/projects', label: 'Projects' },
-  { to: '/flows', label: 'Flows' },
-  { to: '/contact', label: 'Contact' },
+  { to: '/cv', label: 'CV' },
 ]

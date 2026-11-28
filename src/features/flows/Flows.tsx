@@ -1,23 +1,39 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
-import { ArrowDown, ArrowRight, GitBranch, Layers3, Radio, ShieldCheck } from 'lucide-react'
-import { projectFlows } from './flows.data'
-import { TechIcon } from '@/components/ui/tech-icon'
+import { useEffect, useState } from 'react'
+import { ArrowUpRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { fetchFlows } from './flows.data'
+import type { ProjectFlow } from './flows.data'
+import { MermaidChart } from './MermaidChart'
+
+type LoadStatus = 'loading' | 'error' | 'ready'
 
 function Flows() {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 })
-  const [activeFlowId, setActiveFlowId] = useState(projectFlows[0].id)
-  const activeFlow = projectFlows.find((flow) => flow.id === activeFlowId) ?? projectFlows[0]
-  const overview = [[Radio, 'Ingress', 'Requests enter through guarded boundaries.'], [ShieldCheck, 'Orchestration', 'Validation and domain logic stay typed.'], [Layers3, 'Persistence', 'Services resolve state and emit outcomes.']] as const
+  const [flows, setFlows] = useState<ProjectFlow[]>([])
+  const [status, setStatus] = useState<LoadStatus>('loading')
+  const [attempt, setAttempt] = useState(0)
 
-  return <section id="system-flows" className="page-section"><div className="section-container"><motion.div ref={ref} initial={{ opacity: 0, y: 32 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.6 }}>
-    <div className="mb-10 flex flex-col gap-5 border-b border-border-light pb-8 md:flex-row md:items-end md:justify-between"><div className="max-w-3xl"><p className="section-label flex items-center gap-2"><GitBranch size={14} /> Architecture tree charts</p><h1 className="font-display text-4xl font-semibold leading-tight tracking-tight text-text sm:text-5xl lg:text-6xl">Project execution flows</h1><p className="mt-4 max-w-2xl font-mono text-sm leading-7 text-text-muted">A visual trace of how requests move through the systems I build — from entry point to durable state.</p></div><div className="flex shrink-0 items-center gap-3 font-mono text-xs text-text-muted"><span className="h-2 w-2 rounded-full bg-success shadow-[0_0_12px_rgba(50,213,131,0.8)]" /> SYSTEMS INDEXED <span className="text-accent">/{String(projectFlows.length).padStart(2, '0')}</span></div></div>
-    <div className="mb-8 grid gap-3 sm:grid-cols-3">{overview.map(([Icon, label, copy]) => <div key={label} className="border border-border bg-surface/60 p-4"><Icon size={17} className="mb-4 text-accent" /><p className="font-mono text-xs uppercase tracking-widest text-text">{label}</p><p className="mt-2 text-sm leading-6 text-text-muted">{copy}</p></div>)}</div>
-    <div className="mb-8 flex gap-2 overflow-x-auto border-b border-border pb-3" role="tablist" aria-label="Project flows">{projectFlows.map((flow, index) => { const isActive = flow.id === activeFlowId; return <button key={flow.id} role="tab" aria-selected={isActive} onClick={() => setActiveFlowId(flow.id)} className={`min-h-11 shrink-0 border px-4 py-2 text-left font-mono text-xs transition-colors ${isActive ? 'border-accent bg-accent text-bg' : 'border-border bg-surface text-text-muted hover:border-accent/60 hover:text-text'}`}><span className="mr-2 opacity-60">0{index + 1}</span>{flow.title.replace(/ Architecture.*| &.*| Flow$/, '')}</button> })}</div>
-    <motion.div key={activeFlow.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="overflow-hidden border border-border bg-surface/45"><div className="flex flex-col gap-6 border-b border-border bg-surface-raised/55 p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between"><div className="max-w-3xl"><p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">Active topology / {activeFlow.id}</p><h2 className="mt-3 font-display text-2xl font-semibold leading-tight text-text sm:text-3xl">{activeFlow.title}</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-text-muted">{activeFlow.description}</p></div><div className="max-w-sm border-l-2 border-accent px-4 py-2 font-mono text-xs leading-6 text-text-muted"><span className="block text-[10px] uppercase tracking-widest text-text/50">Topology pattern</span><span className="text-text">{activeFlow.architecturePattern}</span></div></div>
-      <div className="p-5 sm:p-8 lg:p-12"><div className="mx-auto max-w-3xl"><div className="flex items-center gap-3 border border-accent bg-accent px-5 py-4 font-mono text-xs font-bold uppercase tracking-wider text-bg"><span className="h-2 w-2 rounded-full bg-bg" /> System entry / trigger <ArrowRight size={15} className="ml-auto" /></div>{activeFlow.steps.map((step, index) => <div key={step.step} className="relative pl-7 sm:pl-12"><div className="absolute bottom-0 left-[11px] top-0 w-px bg-accent/30 sm:left-[19px]" /><div className="relative py-5 sm:py-7"><div className="absolute left-0 top-8 flex h-6 w-6 items-center justify-center rounded-full border border-accent bg-bg font-mono text-[10px] text-accent sm:top-10 sm:h-10 sm:w-10 sm:text-xs">0{step.step}</div><div className="border border-border bg-bg p-5 transition-colors hover:border-accent/70 sm:p-6"><div className="mb-4 flex flex-wrap items-start justify-between gap-3"><div><p className="font-mono text-[10px] uppercase tracking-widest text-accent">Branch 0{step.step}</p><h3 className="mt-1 font-display text-lg font-semibold text-text sm:text-xl">{step.title}</h3></div><span className="border border-border-light px-2 py-1 font-mono text-[10px] text-text-muted">{step.actor}</span></div><p className="text-sm leading-7 text-text-muted">{step.description}</p><div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-4">{step.tech.map((tech) => <span key={tech} className="inline-flex items-center gap-1.5 bg-accent-muted px-2.5 py-1.5 font-mono text-[10px] text-text"><TechIcon name={tech} size={12} />{tech}</span>)}</div></div></div>{index < activeFlow.steps.length - 1 && <ArrowDown size={14} className="absolute bottom-0 left-[5px] text-accent sm:left-[13px]" />}</div>)}<div className="flex items-center gap-3 border border-accent/40 bg-accent-muted px-5 py-4 font-mono text-xs font-bold uppercase tracking-wider text-accent"><span className="h-2 w-2 rounded-full bg-accent" /> Output / persistent state reached</div></div></div></motion.div>
-  </motion.div></div></section>
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchFlows(controller.signal).then((result) => {
+      if (controller.signal.aborted) return
+      if (result === null) { setStatus('error'); return }
+      setFlows(result)
+      setStatus('ready')
+    })
+    return () => controller.abort()
+  }, [attempt])
+
+  return (
+    <>
+      <header className="bg-[#e9ede5] py-16 sm:py-24"><div className="section-container grid gap-8 lg:grid-cols-[1fr_.8fr] lg:items-end"><div><p className="mb-5 text-sm font-semibold text-[#a8452a]">Behind the work</p><h1 className="max-w-4xl font-display text-5xl font-semibold leading-[1.03] tracking-[-.05em] text-[#1e2b27] sm:text-7xl">How information moves through a system.</h1></div><div><p className="text-lg leading-8 text-[#52615a]">Architecture diagrams published in public project READMEs, shown as a closer look at how parts connect.</p><Link to="/projects" className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-[#183d35]">Back to selected work <ArrowUpRight size={16} /></Link></div></div></header>
+      <div className="bg-[#fffefa] py-14 sm:py-20"><div className="section-container">
+        {status === 'loading' && <p className="py-10 text-[#5a6660]" aria-live="polite">Loading public project diagrams…</p>}
+        {status === 'error' && <div role="alert" className="max-w-2xl rounded-2xl bg-[#f7ebe4] p-6"><p className="font-semibold text-[#1e2b27]">Project diagrams are temporarily unavailable.</p><p className="mt-2 text-sm leading-6 text-[#5a6660]">Try again in a moment, or view the project summaries instead.</p><div className="mt-5 flex gap-5"><button type="button" onClick={() => { setStatus('loading'); setAttempt((value) => value + 1) }} className="min-h-11 font-semibold text-[#9c4229] underline underline-offset-4">Retry</button><Link to="/projects" className="inline-flex min-h-11 items-center gap-2 font-semibold text-[#183d35]">Projects <ArrowUpRight size={15} /></Link></div></div>}
+        {status === 'ready' && flows.length === 0 && <div className="border-y border-[#d9ddd7] py-10"><h2 className="font-display text-2xl font-semibold text-[#1e2b27]">No public diagrams found.</h2><p className="mt-2 text-[#5a6660]">The architecture view only includes diagrams available in the public project catalog.</p></div>}
+        {status === 'ready' && flows.length > 0 && <div className="space-y-10">{flows.map((flow, flowIndex) => <article key={flow.id} id={`flow-${flow.id}`} className="rounded-[1.5rem] border border-[#d9ddd7] bg-white p-5 sm:p-8"><header className="mb-7 max-w-3xl border-b border-[#d9ddd7] pb-6"><p className="text-xs font-semibold uppercase tracking-[.12em] text-[#a8452a]">{flow.charts.length} {flow.charts.length === 1 ? 'diagram' : 'diagrams'} from public README</p><h2 className="mt-2 font-display text-3xl font-semibold text-[#1e2b27]">{flow.title}</h2><p className="mt-2 text-sm text-[#5a6660]">{flow.subtitle}</p><p className="mt-4 leading-7 text-[#52615a]">{flow.description}</p></header><details open={flowIndex < 2} className="group"><summary className="mb-5 flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-[#183d35] [&::-webkit-details-marker]:hidden"><span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none">▸</span><span className="group-open:hidden">Show diagrams</span><span className="hidden group-open:inline">Hide diagrams</span></summary><div className="space-y-6">{flow.charts.map((chart, index) => <MermaidChart key={`${flow.id}-${index}`} code={chart.code} type={chart.type} />)}</div></details></article>)}</div>}
+      </div></div>
+    </>
+  )
 }
 
 export { Flows }

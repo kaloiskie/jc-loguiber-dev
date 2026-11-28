@@ -1,7 +1,19 @@
 import { Router } from 'express'
 import { getRepositories, getRepositoryReadmePreview } from '../services/github-repositories.mjs'
+import { getRepositoryFlows } from '../services/github-flows.mjs'
 
 export const githubRouter = Router()
+
+githubRouter.get('/flows', async (_request, response) => {
+  try {
+    const flows = await getRepositoryFlows()
+    response.set('Cache-Control', 'public, max-age=300, stale-if-error=3600')
+    response.json({ flows })
+  } catch (error) {
+    console.error('GitHub flow chart catalog failed:', error instanceof Error ? error.message : 'unknown error')
+    response.status(502).json({ error: 'GitHub flow charts are temporarily unavailable' })
+  }
+})
 
 githubRouter.get('/repositories', async (_request, response) => {
   try {

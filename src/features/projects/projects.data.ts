@@ -101,7 +101,6 @@ export const projects: Project[] = [
     tech: ['React', 'TypeScript', 'Vite', 'React Router', 'jsPDF'],
     status: 'Production',
     image: '/websites/dev-recruitment.png',
-    url: 'https://dev-recruitment-five.vercel.app/admin/login',
     highlights: [
       'Timed technical question flow with resume-on-refresh support',
       'Bulk PDF and Excel export of applicant results',

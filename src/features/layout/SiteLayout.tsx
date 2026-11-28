@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { SiteNavigation } from '@/features/navigation'
+import { SiteFooter } from './SiteFooter'
 
 function SiteLayout() {
   const { pathname, hash } = useLocation()
@@ -18,10 +19,10 @@ function SiteLayout() {
   }, [pathname, hash])
 
   return (
-    <div className="min-h-screen bg-bg text-text">
+    <div className="min-h-screen bg-[#f5f5ef] text-[#1e2b27]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:bg-surface focus:px-4 focus:py-2 focus:text-text"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-[#183d35] focus:px-5 focus:py-3 focus:text-white"
       >
         Skip to content
       </a>
@@ -29,6 +30,7 @@ function SiteLayout() {
       <main id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
+      <SiteFooter />
     </div>
   )
 }

@@ -33,21 +33,33 @@ const PROJECT_METADATA = new Map([
 ])
 
 const PAGE_METADATA = new Map([
+  ['/services', {
+    title: 'Services - Jhon Carlo Loguiber',
+    description: 'Ways I can help: from a focused workflow review to internal tools, automation, integrations, and larger operational software.',
+  }],
   ['/about', {
-    title: 'About - Jhon Carlo L. Loguiber',
-    description: 'Profile, technical range, education, and recognition for Jhon Carlo L. Loguiber, a full-stack developer building production systems.',
+    title: 'About - Jhon Carlo Loguiber',
+    description: 'Profile, technical range, education, and recognition for Jhon Carlo Loguiber, an independent developer of operational software.',
   }],
   ['/experience', {
-    title: 'Experience - Jhon Carlo L. Loguiber',
+    title: 'Experience - Jhon Carlo Loguiber',
     description: 'Work experience and leadership history across software development, IT supervision, and production operations.',
   }],
   ['/projects', {
-    title: 'Projects - Jhon Carlo L. Loguiber',
-    description: 'Selected production systems, operational platforms, and shipped work by Jhon Carlo L. Loguiber.',
+    title: 'Projects - Jhon Carlo Loguiber',
+    description: 'Selected operational platforms and shipped work, with the role and contribution behind each project.',
+  }],
+  ['/flows', {
+    title: 'System architecture - Jhon Carlo Loguiber',
+    description: 'Public project diagrams showing how system components connect and move information.',
   }],
   ['/contact', {
-    title: 'Contact - Jhon Carlo L. Loguiber',
-    description: 'Contact Jhon Carlo L. Loguiber for remote full-stack development opportunities and production system work.',
+    title: 'Discuss a project - Jhon Carlo Loguiber',
+    description: 'Tell me about the workflow, internal tool, integration, or operational system you want to improve.',
+  }],
+  ['/cv', {
+    title: 'CV - Jhon Carlo Loguiber',
+    description: 'Resume of Jhon Carlo Loguiber: experience, skills, education, and recognition.',
   }],
 ])
 
@@ -64,7 +76,7 @@ function replaceMeta(document, attribute, name, content) {
   const tag = `<meta ${attribute}="${name}" content="${escapeAttribute(content)}" data-rh="true" />`
   return expression.test(document)
     ? document.replace(expression, tag)
-    : document.replace('</head>', `    ${tag}\\n  </head>`)
+    : document.replace('</head>', `    ${tag}\n  </head>`)
 }
 
 function renderPage(document, metadata, pathname, type) {
@@ -87,8 +99,19 @@ function renderPage(document, metadata, pathname, type) {
   return rendered
 }
 
+function normalizePath(pathname) {
+  return pathname === '/' ? '/' : pathname.replace(/\/+$/, '')
+}
+
+export function isKnownPath(pathname) {
+  const normalizedPath = normalizePath(pathname)
+  if (normalizedPath === '/' || PAGE_METADATA.has(normalizedPath)) return true
+  const projectMatch = /^\/projects\/([a-z0-9-]+)$/.exec(normalizedPath)
+  return Boolean(projectMatch && PROJECT_METADATA.has(projectMatch[1]))
+}
+
 export function renderDocument(document, pathname) {
-  const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '')
+  const normalizedPath = normalizePath(pathname)
   const projectMatch = /^\/projects\/([a-z0-9-]+)$/.exec(normalizedPath)
 
   if (projectMatch) {

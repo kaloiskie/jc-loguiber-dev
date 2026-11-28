@@ -5,8 +5,8 @@ function FlowsPage() {
   return (
     <>
       <PageMeta
-        title="System Flows & Architecture - Jhon Carlo L. Loguiber"
-        description="Sample system architecture flow charts and step-by-step data pathways for production projects built by Jhon Carlo L. Loguiber."
+        title="System architecture — Jhon Carlo Loguiber"
+        description="Public project diagrams showing how system components connect and move information."
         path="/flows"
       />
       <Flows />

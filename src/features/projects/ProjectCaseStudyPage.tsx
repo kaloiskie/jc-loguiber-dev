@@ -1,216 +1,39 @@
-import { useEffect, type CSSProperties } from 'react'
-import { GitHubLogoIcon } from '@radix-ui/react-icons'
-import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowUpRight, Check, ExternalLink } from 'lucide-react'
-import { Helmet } from 'react-helmet-async'
+import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { PageMeta } from '@/shared/PageMeta'
 import { projects } from './projects.data'
-
-type CaseStudyStyle = CSSProperties & { '--case-accent': string }
 
 function ProjectCaseStudyPage() {
   const { slug } = useParams()
   const project = projects.find((candidate) => candidate.slug === slug)
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-    if (project?.title) document.title = `${project.title} - Project Case Study`
-  }, [project?.title, slug])
-
-  if (!project?.featured || !project.slug || !project.caseStudy) {
-    return <Navigate to="/projects" replace />
-  }
-
-  const canonicalUrl = `https://jc-loguiber.site/projects/${project.slug}`
-  const projectImage = project.image
-    ? `https://jc-loguiber.site${project.image}`
-    : 'https://jc-loguiber.site/social-preview.png'
-  const projectStyle: CaseStudyStyle = {
-    '--case-accent': project.accent ?? '#7c6aff',
-  }
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: project.title,
-    description: project.description,
-    url: canonicalUrl,
-    image: projectImage,
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    author: {
-      '@type': 'Person',
-      name: 'Jhon Carlo L. Loguiber',
-      url: 'https://jc-loguiber.site/',
-    },
-    keywords: project.tech.join(', '),
-  }
+  if (!project?.featured || !project.slug || !project.caseStudy) return <Navigate to="/projects" replace />
 
   return (
-    <div className="case-study-page" style={projectStyle}>
-      <Helmet>
-        <meta name="description" content={project.description} />
-        <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:type" content="article" />
-        <meta property="og:title" content={`${project.title} - Project Case Study`} />
-        <meta property="og:description" content={project.description} />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:image" content={projectImage} />
-        <meta property="og:image:alt" content={`${project.title} interface`} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={`${project.title} - Project Case Study`} />
-        <meta name="twitter:description" content={project.description} />
-        <meta name="twitter:image" content={projectImage} />
-        <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
-      </Helmet>
-
-      <header className="case-study-nav">
-        <div className="case-study-container">
-          <Link to="/projects" className="case-study-back">
-            <ArrowLeft size={16} />
-            Selected work
-          </Link>
-          <span>Jhon Carlo Loguiber / Case study</span>
-          {project.url && (
-            <a href={project.url} target="_blank" rel="noopener noreferrer">
-              Live system <ExternalLink size={14} />
-            </a>
-          )}
+    <>
+      <PageMeta title={`${project.title} — Selected work`} description={project.description} path={`/projects/${project.slug}`} type="article" image={project.image ? `https://jc-loguiber.site${project.image}` : undefined} />
+      <header className="bg-[#f5f5ef] py-16 sm:py-24">
+        <div className="section-container">
+          <Link to="/projects" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#183d35]"><ArrowLeft size={16} /> Back to selected work</Link>
+          <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_.65fr] lg:items-end">
+            <div><p className="mb-4 text-sm font-semibold text-[#a8452a]">{project.status} · {project.role}</p><h1 className="max-w-4xl font-display text-5xl font-semibold leading-[1.02] tracking-[-.05em] text-[#1e2b27] sm:text-7xl">{project.title}</h1></div>
+            <div><p className="text-lg leading-8 text-[#52615a]">{project.description}</p>{project.result && <p className="mt-5 border-t border-[#d9ddd7] pt-4 font-medium leading-7 text-[#183d35]">{project.result}</p>}</div>
+          </div>
         </div>
       </header>
-
-      <main>
-        <motion.section
-          className="case-study-hero case-study-container"
-          initial={false}
-        >
-          <div className="case-study-index">
-            <span>{project.status === 'Production' ? 'Production system' : 'Live system concept'}</span>
-            <span>{project.status}</span>
+      {project.image && <div className="bg-[#e9ede5] py-8 sm:py-12"><div className="section-container"><img src={project.image} alt={`${project.title} interface`} className="max-h-[680px] w-full rounded-[1.5rem] object-cover object-top" /></div></div>}
+      <div className="bg-[#fffefa] py-16 sm:py-24">
+        <div className="section-container grid gap-12 lg:grid-cols-[.65fr_1.35fr]">
+          <aside className="self-start rounded-[1.5rem] bg-[#edf1e8] p-6"><h2 className="font-display text-xl font-semibold text-[#1e2b27]">My contribution</h2><p className="mt-3 leading-7 text-[#52615a]">{project.role}</p><h3 className="mt-7 border-t border-[#d2d9d0] pt-5 text-sm font-semibold text-[#183d35]">Tools and technologies</h3><ul className="mt-3 flex flex-wrap gap-2">{project.tech.map((tech) => <li key={tech} className="rounded-full bg-white px-3 py-1 text-xs text-[#52615a]">{tech}</li>)}</ul>{project.url && <a href={project.url} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#183d35]">View live project <ArrowUpRight size={15} /></a>}</aside>
+          <div className="space-y-14">
+            <section><p className="mb-3 text-sm font-semibold text-[#a8452a]">The client perspective</p><h2 className="font-display text-3xl font-semibold text-[#1e2b27]">What the system needed to make easier</h2><p className="mt-5 max-w-3xl text-lg leading-8 text-[#52615a]">{project.caseStudy.context}</p><blockquote className="mt-6 border-l-2 border-[#cc5839] pl-5 text-lg leading-8 text-[#183d35]">{project.caseStudy.challenge}</blockquote></section>
+            <section><p className="mb-3 text-sm font-semibold text-[#a8452a]">How I approached it</p><h2 className="font-display text-3xl font-semibold text-[#1e2b27]">Decisions shaped by the day-to-day</h2><div className="mt-6 divide-y divide-[#d9ddd7] border-y border-[#d9ddd7]">{project.caseStudy.decisions.map((decision) => <article key={decision.title} className="py-5"><h3 className="font-semibold text-[#183d35]">{decision.title}</h3><p className="mt-2 leading-7 text-[#5a6660]">{decision.description}</p></article>)}</div></section>
+            <section><p className="mb-3 text-sm font-semibold text-[#a8452a]">What the solution had to respect</p><h2 className="font-display text-3xl font-semibold text-[#1e2b27]">Constraints built into the work</h2><ul className="mt-6 grid gap-3 sm:grid-cols-2">{project.caseStudy.constraints.map((constraint) => <li key={constraint} className="rounded-2xl bg-[#f5f5ef] p-5 leading-7 text-[#52615a]">{constraint}</li>)}</ul></section>
+            <section><p className="mb-3 text-sm font-semibold text-[#a8452a]">What this could mean for your project</p><h2 className="font-display text-3xl font-semibold text-[#1e2b27]">Start with your workflow.</h2><p className="mt-4 max-w-2xl leading-7 text-[#5a6660]">This project is one example of the kind of problem I can help solve. Your proposal would begin with your users, current tools, constraints, and desired outcome.</p><Link to="/contact" className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#183d35] px-6 font-semibold text-white">Discuss a similar need <ArrowUpRight size={16} /></Link></section>
           </div>
-          <h1>{project.title}</h1>
-          <p>{project.description}</p>
-          <div className="case-study-hero-meta">
-            <div>
-              <span>Responsibility</span>
-              <strong>{project.role}</strong>
-            </div>
-            <div>
-              <span>Stack</span>
-              <strong>{project.tech.join(' / ')}</strong>
-            </div>
-          </div>
-        </motion.section>
-
-        {project.image && (
-          <motion.figure
-            className="case-study-visual"
-            initial={false}
-          >
-            <div className="case-study-container">
-              <img
-                src={project.image}
-                alt={`${project.title} interface`}
-                width="1360"
-                height="616"
-              />
-              <figcaption>
-                <span>{project.status === 'Production' ? 'Production interface' : 'Live concept interface'}</span>
-                <span>Captured system view / 01</span>
-              </figcaption>
-            </div>
-          </motion.figure>
-        )}
-
-        <section className="case-study-section case-study-container">
-          <motion.div
-            className="case-study-section-heading"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-          >
-            <span>01 / Context</span>
-            <h2>The operational setting.</h2>
-          </motion.div>
-          <div className="case-study-two-column">
-            <p>{project.caseStudy.context}</p>
-            <blockquote>{project.caseStudy.challenge}</blockquote>
-          </div>
-        </section>
-
-        <section className="case-study-band">
-          <div className="case-study-container">
-            <div className="case-study-section-heading">
-              <span>02 / System shape</span>
-              <h2>Architecture and constraints.</h2>
-            </div>
-            <div className="case-study-architecture" aria-label="System architecture">
-              {project.architecture?.map((layer, index) => (
-                <motion.div
-                  key={layer}
-                  initial={{ opacity: 0, x: -18 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.08 }}
-                >
-                  <span>{String(index + 1).padStart(2, '0')}</span>
-                  <strong>{layer}</strong>
-                </motion.div>
-              ))}
-            </div>
-            <ul className="case-study-constraints">
-              {project.caseStudy.constraints.map((constraint) => (
-                <li key={constraint}><Check size={15} /> {constraint}</li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="case-study-section case-study-container">
-          <div className="case-study-section-heading">
-            <span>03 / Development decisions</span>
-            <h2>Choices made for the workflow.</h2>
-          </div>
-          <div className="case-study-decisions">
-            {project.caseStudy.decisions.map((decision, index) => (
-              <motion.article
-                key={decision.title}
-                initial={{ opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.4 }}
-                transition={{ delay: index * 0.08 }}
-              >
-                <span>{String(index + 1).padStart(2, '0')}</span>
-                <h3>{decision.title}</h3>
-                <p>{decision.description}</p>
-              </motion.article>
-            ))}
-          </div>
-        </section>
-
-        <section className="case-study-outcome">
-          <div className="case-study-container">
-            <span>04 / Operational result</span>
-            <h2>{project.result}</h2>
-            <ul>
-              {project.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
-            </ul>
-            <div className="case-study-outcome-links">
-              <Link to="/projects"><ArrowLeft size={15} /> All selected work</Link>
-              {project.url && (
-                <a href={project.url} target="_blank" rel="noopener noreferrer">
-                  Open live system <ArrowUpRight size={15} />
-                </a>
-              )}
-              {project.repository && (
-                <a href={project.repository} target="_blank" rel="noopener noreferrer">
-                  View source <GitHubLogoIcon width={15} height={15} />
-                </a>
-              )}
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
+        </div>
+      </div>
+    </>
   )
 }
 

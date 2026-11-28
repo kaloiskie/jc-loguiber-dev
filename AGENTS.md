@@ -6,28 +6,19 @@ Feature-modular structure under `src/features/`. Each feature is self-contained 
 
 ```
 src/
-  components/
-    ui/             button.tsx, navigation-menu.tsx, popover.tsx
-  features/
-    hero/            Hero.tsx, hero.data.ts, useGitHubStats.ts, index.ts
-    objective/       Objective.tsx, objective.data.ts, index.ts
-    experience/      Experience.tsx, experience.data.ts, index.ts
-    skills/          Skills.tsx, skills.data.ts, index.ts
-    projects/        Projects.tsx, projects.data.ts, techIcons.tsx, techIconMap.ts, index.ts
-    github/          GitHub.tsx, index.ts
-    education/       Education.tsx, education.data.ts, index.ts
-    awards/          Awards.tsx, awards.data.ts, index.ts
-    footer/          Footer.tsx, index.ts
-  lib/
-    utils.ts         cn() className merge helper
-  shared/
-    types.ts         Shared TypeScript interfaces
-    navigation.ts    Nav section definitions
-    useBreakpoint.ts Responsive breakpoint hook
-  App.tsx            Root component
-  index.css          Global styles (Tailwind theme + custom classes)
+  components/ui/     button, navigation-menu, popover primitives
+  features/          cv, experience, flows, github, hero, home, layout,
+                     navigation, projects, skills (feature/data/component/index)
+  pages/             Route pages (Services, About, Experience, Projects,
+                     Flows, Contact, NotFound)
+  lib/utils.ts       cn() className merge helper
+  shared/            types, navigation, PageMeta, SmoothScroll, ScrollReveals
+  App.tsx            Routes
   main.tsx           Entry point (StrictMode + HelmetProvider)
+server/              Express server: static dist, /api/github, route metadata, real 404s
 ```
+
+Server rules: unknown paths return a 404 document (`isKnownPath` in `server/services/project-metadata.mjs`; add new routes there and to `public/sitemap.xml`). `/api/github/flows` publishes diagrams from public repositories only.
 
 ### Feature Pattern
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { renderDocument } from './project-metadata.mjs'
+import { isKnownPath, renderDocument } from './project-metadata.mjs'
 
 const document = `<!doctype html>
 <html lang="en">
@@ -31,7 +31,7 @@ test('renders metadata for a project case study', () => {
 test('renders metadata for static pages, including trailing slashes', () => {
   const rendered = renderDocument(document, '/about/')
 
-  assert.match(rendered, /<title data-rh="true">About - Jhon Carlo L\. Loguiber<\/title>/)
+  assert.match(rendered, /<title data-rh="true">About - Jhon Carlo Loguiber<\/title>/)
   assert.match(rendered, /rel="canonical" href="https:\/\/jc-loguiber\.site\/about"/)
   assert.match(rendered, /property="og:type" content="website"/)
   assert.match(rendered, /name="description" content="Profile, technical range/)
@@ -40,4 +40,20 @@ test('renders metadata for static pages, including trailing slashes', () => {
 test('leaves unknown and home paths untouched', () => {
   assert.equal(renderDocument(document, '/'), document)
   assert.equal(renderDocument(document, '/missing'), document)
+})
+
+test('renders route-specific canonical links for the newer pages', () => {
+  for (const path of ['/services', '/flows', '/cv']) {
+    const rendered = renderDocument(document, path)
+    assert.match(rendered, new RegExp(`rel="canonical" href="https://jc-loguiber\\.site${path}"`))
+  }
+})
+
+test('knows which paths are real pages', () => {
+  for (const path of ['/', '/services', '/about/', '/cv', '/projects/hr-dashboard']) {
+    assert.equal(isKnownPath(path), true, path)
+  }
+  for (const path of ['/nope', '/projects/unknown', '/services/extra']) {
+    assert.equal(isKnownPath(path), false, path)
+  }
 })
