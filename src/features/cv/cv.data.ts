@@ -67,6 +67,12 @@ export const cvEducation = {
 
 export const cvLeadership: CvEntry[] = [
   {
+    title: 'Employee of the Year',
+    organization: 'Northman Gaming Corporation',
+    period: 'Dec 2026',
+    description: 'Recognized for exceptional performance, exemplary dedication, and outstanding contributions throughout the year.',
+  },
+  {
     title: 'Department Top Performing Employee',
     organization: 'Northman Gaming Corporation',
     period: 'Dec 2025',
@@ -105,33 +111,18 @@ export const cvSkills = [
   },
   {
     title: 'Backend & mobile',
-    items: 'Node.js, Express.js, Fastify, Android development',
+    items: 'Node.js, Express.js, Fastify, Socket.IO, Telegram bots, Android development, Android MDM (Device Owner)',
   },
   {
     title: 'Data & integration',
-    items: 'PostgreSQL, MySQL, SQLite, REST APIs, JSON, webhooks',
+    items: 'PostgreSQL, PgBouncer, MySQL, SQLite, REST APIs, JSON, webhooks, Ollama',
   },
   {
     title: 'Infrastructure & support',
-    items: 'Ubuntu Server, local area networks, user support, incident response, Git, GitHub',
+    items: 'Ubuntu Server, PM2, local area networks, user support, incident response, Git, GitHub',
   },
   {
     title: 'Design & productivity',
     items: 'Adobe Photoshop, Canva, Adobe Premiere Pro, Adobe After Effects, Adobe Acrobat, Microsoft Office',
-  },
-]
-
-export const cvReferences = [
-  {
-    name: 'Joshua Paylaga',
-    role: 'Senior Full Stack Developer (IT Head)',
-  },
-  {
-    name: 'Al Zoren Saraos',
-    role: 'IT Manager',
-  },
-  {
-    name: 'Kristine Tonggoron',
-    role: 'IT Staff',
   },
 ]

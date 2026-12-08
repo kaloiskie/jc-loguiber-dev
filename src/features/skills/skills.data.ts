@@ -39,6 +39,7 @@ export const skillCategories: SkillCategory[] = [
       'Socket.IO',
       'VB.NET',
       'Android',
+      'Android MDM (Device Owner)',
       'Zod',
       'pg',
       'Sharp',

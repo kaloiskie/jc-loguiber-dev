@@ -3,7 +3,7 @@ import { ArrowLeft, ExternalLink, Mail, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { FaGithub, FaLinkedinIn } from 'react-icons/fa'
 import { PageMeta } from '@/shared/PageMeta'
-import { cvEducation, cvExperience, cvLeadership, cvProfile, cvReferences, cvSkills } from './cv.data'
+import { cvEducation, cvExperience, cvLeadership, cvProfile, cvSkills } from './cv.data'
 import { PrintCVDialog } from './PrintCVDialog'
 import type { CvPaperSize } from './cv.types'
 
@@ -152,15 +152,7 @@ function LiveCVPage() {
 
             <section aria-labelledby="cv-references">
               <SectionHeading id="cv-references">References</SectionHeading>
-              <div className="divide-y divide-[#e5e7eb]">
-                {cvReferences.map((reference) => (
-                  <article key={reference.name} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-4 first:pt-0 last:pb-0">
-                    <h3 className="font-semibold text-[#111827]">{reference.name}</h3>
-                    <p className="text-sm text-[#4b5563]">{reference.role}</p>
-                  </article>
-                ))}
-              </div>
-              <p className="mt-4 text-sm text-[#6b7280]">Contact details are available on request.</p>
+              <p className="text-center text-sm text-[#4b5563]">Available upon request.</p>
             </section>
           </article>
         </div>
