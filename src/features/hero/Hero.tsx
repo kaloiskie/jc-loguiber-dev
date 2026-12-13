@@ -98,7 +98,7 @@ function Hero() {
           transition={{ duration: 0.7, delay: 0.15, ease: 'easeOut' }}
         >
           <span className="hero-ghost" aria-hidden="true">Developer</span>
-          <img src="/portrait.png" alt="Portrait of Jhon Carlo L. Loguiber" fetchPriority="high" />
+          <img src="/portrait-cutout.webp" alt="Portrait of Jhon Carlo L. Loguiber" width="737" height="737" fetchPriority="high" />
         </motion.figure>
 
         <motion.aside

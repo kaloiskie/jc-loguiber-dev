@@ -30,9 +30,9 @@
   }
 
   .hero-devx-portrait img {
+    width: min(100%, 62svh, 30rem);
     height: auto;
-    max-height: 62svh;
-    object-fit: contain;
+    object-fit: cover;
   }
 
   .hero-devx-rail {
